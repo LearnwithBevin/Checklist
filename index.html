@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On-Camera Confidence Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --accent: #c8f060;
+    --accent-dim: rgba(200,240,96,0.12);
+    --text: #f0ede8;
+    --muted: #888;
+    --danger: #ff6b6b;
+    --danger-dim: rgba(255,107,107,0.12);
+    --success-dim: rgba(200,240,96,0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 60px 24px 36px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(38px, 7vw, 56px);
+    font-weight: 400;
+    line-height: 1.08;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 460px;
+    line-height: 1.75;
+  }
+
+  .progress-section {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 28px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .progress-count { font-size: 13px; color: var(--muted); }
+
+  .progress-pct {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--accent);
+    transition: transform 0.3s;
+  }
+
+  .bar-track {
+    height: 2px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .zone {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+    transition: border-color 0.35s, background 0.35s;
+  }
+
+  .zone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--zone-color, transparent);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .zone.complete {
+    border-color: rgba(200,240,96,0.18);
+    background: var(--success-dim);
+  }
+
+  .zone:nth-child(1) { animation-delay: 0.05s; }
+  .zone:nth-child(2) { animation-delay: 0.12s; }
+  .zone:nth-child(3) { animation-delay: 0.19s; }
+  .zone:nth-child(4) { animation-delay: 0.26s; }
+  .zone:nth-child(5) { animation-delay: 0.33s; }
+
+  .zone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .zone-left { display: flex; align-items: center; gap: 10px; }
+
+  .zone-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--zone-bg, var(--surface2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .zone-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .zone-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--muted);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .zone.complete .zone-badge {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+    transition: opacity 0.15s;
+  }
+
+  .check-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .check-row:hover { opacity: 0.78; }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .check-box.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .check-box.checked::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 10px;
+    height: 6px;
+    border-left: 2px solid #0d0d0d;
+    border-bottom: 2px solid #0d0d0d;
+    transform: translate(-50%, -60%) rotate(-45deg);
+  }
+
+  .check-text {
+    flex: 1;
+    font-size: 14px;
+    color: rgba(240,237,232,0.72);
+    font-weight: 300;
+    line-height: 1.6;
+    transition: color 0.2s, text-decoration-color 0.2s;
+  }
+
+  .check-row.done .check-text {
+    color: rgba(240,237,232,0.3);
+    text-decoration: line-through;
+    text-decoration-color: rgba(200,240,96,0.25);
+  }
+
+  .bad-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--danger-dim);
+    color: var(--danger);
+    margin-left: 6px;
+    vertical-align: middle;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  .tip-block {
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,240,96,0.14);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: rgba(200,240,96,0.8);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .tip-block strong { font-weight: 500; color: var(--accent); }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .btn-reset {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-reset:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  .congrats {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s, transform 0.4s;
+    pointer-events: none;
+  }
+
+  .congrats.show { opacity: 1; transform: translateY(0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    header, .progress-section, main { padding-left: 16px; padding-right: 16px; }
+    header { padding-top: 40px; }
+    .zone { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Pre-shoot ritual</div>
+  <h1>On-camera<br><em>confidence</em><br>checklist</h1>
+  <p class="subtitle">Five body language zones to check before every take. Run through this before pressing record.</p>
+</header>
+
+<div class="progress-section">
+  <div class="progress-top">
+    <span class="progress-count" id="prog-count">0 of 15 checked</span>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+</div>
+
+<main>
+
+  <div class="zone" id="z0" style="--zone-color:#c8f060; --zone-bg:rgba(200,240,96,0.08);">
+    <div class="zone-header">
+      <div class="zone-left">
+        <div class="zone-icon">🪑</div>
+        <span class="zone-title">Spine + seat</span>
+      </div>
+      <span class="zone-badge" id="b0">0 / 3</span>
+    </div>
+    <div class="check-row" onclick="toggle(this,0)"><div class="check-box"></div><span class="check-text">Sit forward on the chair — don't lean back into the backrest</span></div>
+    <div class="check-row" onclick="toggle(this,0)"><div class="check-box"></div><span class="check-text">Spine tall, not rigid. Imagine a string gently pulling the crown of your head up</span></div>
+    <div class="check-row" onclick="toggle(this,0)"><div class="check-box"></div><span class="check-text">Both feet flat on the floor — no crossed legs <span class="bad-tag">reduces stability</span></span></div>
+  </div>
+
+  <div class="zone" id="z1" style="--zone-color:#5DCAA5; --zone-bg:rgba(93,202,165,0.08);">
+    <div class="zone-header">
+      <div class="zone-left">
+        <div class="zone-icon">💪</div>
+        <span class="zone-title">Shoulders</span>
+      </div>
+      <span class="zone-badge" id="b1">0 / 3</span>
+    </div>
+    <div class="check-row" onclick="toggle(this,1)"><div class="check-box"></div><span class="check-text">Roll shoulders back and let them drop — not hunched forward</span></div>
+    <div class="check-row" onclick="toggle(this,1)"><div class="check-box"></div><span class="check-text">Keep shoulders still while talking — avoid shrugging or rising with emphasis</span></div>
+    <div class="check-row" onclick="toggle(this,1)"><div class="check-box"></div><span class="check-text">Shoulders square to camera, not angled away <span class="bad-tag">looks defensive</span></span></div>
+  </div>
+
+  <div class="zone" id="z2" style="--zone-color:#F0997B; --zone-bg:rgba(240,153,123,0.08);">
+    <div class="zone-header">
+      <div class="zone-left">
+        <div class="zone-icon">🤲</div>
+        <span class="zone-title">Hands + arms</span>
+      </div>
+      <span class="zone-badge" id="b2">0 / 4</span>
+    </div>
+    <div class="check-row" onclick="toggle(this,2)"><div class="check-box"></div><span class="check-text">Hands visible in frame — resting lightly on the desk or in front of you</span></div>
+    <div class="check-row" onclick="toggle(this,2)"><div class="check-box"></div><span class="check-text">Gestures stay below shoulder height and small in range</span></div>
+    <div class="check-row" onclick="toggle(this,2)"><div class="check-box"></div><span class="check-text">No touching your face, neck, or hair while speaking <span class="bad-tag">signals anxiety</span></span></div>
+    <div class="check-row" onclick="toggle(this,2)"><div class="check-box"></div><span class="check-text">No pen clicking, ring twisting, or fidget objects in frame</span></div>
+  </div>
+
+  <div class="zone" id="z3" style="--zone-color:#EF9F27; --zone-bg:rgba(239,159,39,0.08);">
+    <div class="zone-header">
+      <div class="zone-left">
+        <div class="zone-icon">👁️</div>
+        <span class="zone-title">Head + face</span>
+      </div>
+      <span class="zone-badge" id="b3">0 / 3</span>
+    </div>
+    <div class="check-row" onclick="toggle(this,3)"><div class="check-box"></div><span class="check-text">Eyes on the lens, not the screen — put a small sticker next to the camera dot</span></div>
+    <div class="check-row" onclick="toggle(this,3)"><div class="check-box"></div><span class="check-text">Head level — chin slightly down, not tilted up <span class="bad-tag">looks arrogant</span></span></div>
+    <div class="check-row" onclick="toggle(this,3)"><div class="check-box"></div><span class="check-text">Minimal head nodding while talking — nod only to affirm, not as filler</span></div>
+  </div>
+
+  <div class="zone" id="z4" style="--zone-color:#85B7EB; --zone-bg:rgba(133,183,235,0.08);">
+    <div class="zone-header">
+      <div class="zone-left">
+        <div class="zone-icon">🧘</div>
+        <span class="zone-title">Energy + stillness</span>
+      </div>
+      <span class="zone-badge" id="b4">0 / 2</span>
+    </div>
+    <div class="check-row" onclick="toggle(this,4)"><div class="check-box"></div><span class="check-text">Take one slow breath before pressing record — resets your nervous system</span></div>
+    <div class="check-row" onclick="toggle(this,4)"><div class="check-box"></div><span class="check-text">Speak 20% slower than feels natural — camera compresses your pace</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="tip-block">
+    <strong>Pro tip:</strong> The first 5 seconds of every take are always the most awkward. Film through them — don't stop and restart. Confidence on camera is a physical skill. Run this checklist daily for two weeks and it becomes automatic.
+  </div>
+
+  <div class="actions">
+    <button class="btn-reset" onclick="resetAll()">Reset checklist</button>
+    <div class="congrats" id="congrats">You're ready to record. Go create. ✦</div>
+  </div>
+
+</main>
+
+<script>
+  var totals = [3,3,4,3,2];
+  var counts = [0,0,0,0,0];
+  var TOTAL = 15;
+  var checked = 0;
+
+  function toggle(row, zi) {
+    var box = row.querySelector('.check-box');
+    var wasChecked = box.classList.contains('checked');
+    if (wasChecked) {
+      box.classList.remove('checked');
+      row.classList.remove('done');
+      counts[zi]--; checked--;
+    } else {
+      box.classList.add('checked');
+      row.classList.add('done');
+      counts[zi]++; checked++;
+    }
+    updateZone(zi);
+    updateProgress();
+  }
+
+  function updateZone(i) {
+    var badge = document.getElementById('b'+i);
+    badge.textContent = counts[i] + ' / ' + totals[i];
+    document.getElementById('z'+i).classList.toggle('complete', counts[i] === totals[i]);
+  }
+
+  function updateProgress() {
+    var pct = Math.round(checked / TOTAL * 100);
+    document.getElementById('prog-count').textContent = checked + ' of ' + TOTAL + ' checked';
+    document.getElementById('prog-pct').textContent = pct + '%';
+    document.getElementById('bar-fill').style.width = pct + '%';
+    document.getElementById('congrats').classList.toggle('show', checked === TOTAL);
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.check-box').forEach(function(b){ b.classList.remove('checked'); });
+    document.querySelectorAll('.check-row').forEach(function(r){ r.classList.remove('done'); });
+    counts = [0,0,0,0,0]; checked = 0;
+    for(var i=0;i<5;i++) updateZone(i);
+    updateProgress();
+  }
+</script>
+</body>
+</html>
